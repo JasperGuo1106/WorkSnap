@@ -25,16 +25,25 @@ function hexToRgba(hex, alpha) {
 function getMiniProgramVersion() {
   try {
     if (!wx.getAccountInfoSync) {
-      return { appVersion: '', envVersion: '' };
+      return { appVersion: '', envVersion: '', versionText: '开发版' };
     }
     const info = wx.getAccountInfoSync();
     const miniProgram = (info && info.miniProgram) || {};
+    const appVersion = String(miniProgram.version || '').trim();
+    const envVersion = String(miniProgram.envVersion || '').trim();
+    const envLabelMap = {
+      develop: '开发版',
+      trial: '体验版',
+      release: '正式版'
+    };
+    const envLabel = envLabelMap[envVersion] || (envVersion || '开发版');
     return {
-      appVersion: miniProgram.version || '',
-      envVersion: miniProgram.envVersion || ''
+      appVersion,
+      envVersion,
+      versionText: appVersion ? `${appVersion} · ${envLabel}` : envLabel
     };
   } catch (error) {
-    return { appVersion: '', envVersion: '' };
+    return { appVersion: '', envVersion: '', versionText: '开发版' };
   }
 }
 
@@ -210,7 +219,8 @@ Page({
     showNicknameEditor: false,
     nicknameDraft: '',
     appVersion: '',
-    envVersion: ''
+    envVersion: '',
+    versionText: '开发版'
   },
   showShareMenu() {
     showPageShareMenu();
@@ -247,7 +257,8 @@ Page({
         elderModeIcon: createElderModeIcon(themeColor || '#3B82F6'),
         ...buildProfileState(settings && settings.profile),
         appVersion: versionInfo.appVersion,
-        envVersion: versionInfo.envVersion
+        envVersion: versionInfo.envVersion,
+        versionText: versionInfo.versionText
       });
       const app = getApp();
       if (app && app.globalData) {
@@ -266,6 +277,7 @@ Page({
         userId: '加载失败，请重试',
         elderMode: false,
         elderModeIcon: createElderModeIcon('#3B82F6'),
+        versionText: '开发版',
         ...buildProfileState()
       });
     }
