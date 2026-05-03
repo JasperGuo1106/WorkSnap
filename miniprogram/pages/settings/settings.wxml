@@ -1,12 +1,13 @@
 <view class="container tab-page {{elderMode ? 'elder-mode' : ''}}">
   <view class="card profile-hero-card">
     <view class="row profile-hero-row">
-      <view class="profile-avatar-wrap" bindtap="onOpenAvatarSheet">
+      <view class="profile-avatar-wrap">
         <image wx:if="{{profileAvatarUrl}}" class="profile-avatar-image" src="{{profileAvatarUrl}}" mode="aspectFill" />
         <view wx:else class="profile-avatar-fallback" style="background: linear-gradient(135deg, {{themeColor}} 0%, {{themeColor}}aa 100%); box-shadow: 0 12rpx 24rpx {{themeShadowColor}};">
           <text class="profile-avatar-fallback-text">{{profileInitial}}</text>
         </view>
         <view class="profile-avatar-tip">改头像</view>
+        <button class="profile-avatar-trigger" open-type="chooseAvatar" bindchooseavatar="onChooseWechatAvatar" hover-class="none"></button>
       </view>
       <view class="profile-hero-main">
         <view class="profile-name-row" bindtap="onOpenNicknameSheet">
@@ -54,39 +55,24 @@
     <text class="version-text">版本：{{appVersion || '开发版'}}</text>
   </view>
 
-  <view wx:if="{{showAvatarSheet}}" class="profile-sheet-mask" bindtap="onCloseSheets"></view>
-  <view wx:if="{{showAvatarSheet}}" class="profile-sheet">
-    <text class="profile-sheet-title">更换头像</text>
-    <button class="profile-sheet-btn primary" open-type="chooseAvatar" bindchooseavatar="onChooseWechatAvatar">使用微信头像</button>
-    <button class="profile-sheet-btn" bindtap="onChooseCustomAvatar">从相册选择</button>
-    <button class="profile-sheet-btn cancel" bindtap="onCloseSheets">取消</button>
-  </view>
-
-  <view wx:if="{{showNicknameSheet}}" class="profile-sheet-mask" bindtap="onCloseSheets"></view>
-  <view wx:if="{{showNicknameSheet}}" class="profile-sheet">
-    <text class="profile-sheet-title">设置昵称</text>
-    <button class="profile-sheet-btn primary" bindtap="onUseWechatNickname">使用微信昵称</button>
-    <button class="profile-sheet-btn" bindtap="onOpenNicknameEditor">手动输入昵称</button>
-    <button class="profile-sheet-btn cancel" bindtap="onCloseSheets">取消</button>
-  </view>
-
-  <view wx:if="{{showNicknameEditor}}" class="profile-sheet-mask"></view>
+  <view wx:if="{{showNicknameEditor}}" class="profile-dialog-mask" bindtap="onCloseNicknameEditor"></view>
   <view wx:if="{{showNicknameEditor}}" class="profile-dialog">
-    <text class="profile-dialog-title">输入昵称</text>
+    <text class="profile-dialog-title">修改昵称</text>
+    <text class="profile-dialog-desc">设置一个便于识别的昵称，保存后会同步展示在我的页面</text>
     <input
       class="profile-dialog-input"
       type="nickname"
       maxlength="20"
       focus
       value="{{nicknameDraft}}"
-      placeholder="请输入你的昵称"
+      placeholder="请输入昵称"
       placeholder-class="profile-dialog-placeholder"
       bindinput="onNicknameDraftInput"
       confirm-type="done"
       bindconfirm="onSaveNickname"
     />
     <view class="profile-dialog-actions">
-      <button class="ghost-button profile-dialog-btn" bindtap="onCloseSheets">取消</button>
+      <button class="ghost-button profile-dialog-btn" bindtap="onCloseNicknameEditor">取消</button>
       <button class="pill-button profile-dialog-btn" style="background: {{themeColor}}" bindtap="onSaveNickname">保存</button>
     </view>
   </view>

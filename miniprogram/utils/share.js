@@ -9,8 +9,8 @@ const SHARE_SCENE_CONFIG = {
   home: {
     path: '/pages/home/home',
     imageUrl: '/assets/share/share-home.jpg',
-    appMessageTitle: '记工不靠脑子，工资心里有数。工时、计件、补贴扣款，打开就能记',
-    timelineTitle: '记工不靠脑子，工资心里有数',
+    appMessageTitle: '记录工时不靠脑子，工资心里有数。工时、计件、补贴扣款，打开就能记',
+    timelineTitle: '记录工时不靠脑子，工资心里有数',
     query: {
       from: 'share',
       scene: 'home',
@@ -32,7 +32,7 @@ const SHARE_SCENE_CONFIG = {
     path: '/pages/settings/settings',
     imageUrl: '/assets/share/share-settings.jpg',
     appMessageTitle: '长辈模式、主题切换、CSV 导入导出都配齐了，家里人也能直接上手',
-    timelineTitle: '把记工本调顺手，记工记账更省心',
+    timelineTitle: '把记录工时调顺手，记录工时更省心',
     query: {
       from: 'share',
       scene: 'settings',

@@ -207,8 +207,6 @@ Page({
     profileAvatarUrl: '',
     profileDisplayName: DEFAULT_PROFILE_NAME,
     profileInitial: '记',
-    showAvatarSheet: false,
-    showNicknameSheet: false,
     showNicknameEditor: false,
     nicknameDraft: '',
     appVersion: '',
@@ -227,7 +225,7 @@ Page({
       selected: 2,
       themeColor: (app && app.globalData && app.globalData.themeColor) || this.data.themeColor || '#3B82F6',
       elderMode: !!(app && app.globalData && app.globalData.settings && app.globalData.settings.elderMode),
-      hidden: !!(this.data.showAvatarSheet || this.data.showNicknameSheet || this.data.showNicknameEditor)
+      hidden: !!this.data.showNicknameEditor
     });
   },
   async onShow() {
@@ -297,34 +295,16 @@ Page({
       icon: 'none'
     });
   },
-  onOpenAvatarSheet() {
-    this.setData({
-      showAvatarSheet: true,
-      showNicknameSheet: false,
-      showNicknameEditor: false
-    }, () => this.syncTabBar());
-  },
   onOpenNicknameSheet() {
     this.setData({
-      showAvatarSheet: false,
-      showNicknameSheet: true,
-      showNicknameEditor: false
-    }, () => this.syncTabBar());
-  },
-  onOpenNicknameEditor() {
-    this.setData({
-      showAvatarSheet: false,
-      showNicknameSheet: false,
       showNicknameEditor: true,
       nicknameDraft: this.data.profileDisplayName === DEFAULT_PROFILE_NAME
         ? ''
         : this.data.profileDisplayName
     }, () => this.syncTabBar());
   },
-  onCloseSheets() {
+  onCloseNicknameEditor() {
     this.setData({
-      showAvatarSheet: false,
-      showNicknameSheet: false,
       showNicknameEditor: false
     }, () => this.syncTabBar());
   },
@@ -354,7 +334,9 @@ Page({
       app.globalData.settings = nextSettings;
     }
     this.setData(buildProfileState(mergedProfile));
-    this.onCloseSheets();
+    if (this.data.showNicknameEditor) {
+      this.onCloseNicknameEditor();
+    }
     if (options.cleanupAvatar && previousProfile.avatarUrl && previousProfile.avatarUrl !== mergedProfile.avatarUrl) {
       await removeLocalAvatar(previousProfile.avatarUrl);
     }
@@ -382,50 +364,6 @@ Page({
       { avatarUrl: localAvatarUrl },
       { cleanupAvatar: true, toastText: '头像已更新' }
     );
-  },
-  onChooseCustomAvatar() {
-    wx.chooseImage({
-      count: 1,
-      sizeType: ['compressed'],
-      sourceType: ['album', 'camera'],
-      success: async (res) => {
-        const tempFilePath = res && res.tempFilePaths && res.tempFilePaths[0];
-        if (!tempFilePath) {
-          return;
-        }
-        const localAvatarUrl = await copyAvatarToLocal(tempFilePath);
-        await this.saveProfile(
-          { avatarUrl: localAvatarUrl },
-          { cleanupAvatar: true, toastText: '头像已更新' }
-        );
-      }
-    });
-  },
-  onUseWechatNickname() {
-    if (!wx.getUserProfile) {
-      wx.showToast({
-        title: '当前微信版本不支持',
-        icon: 'none'
-      });
-      return;
-    }
-    wx.getUserProfile({
-      desc: '用于同步你的微信昵称',
-      success: async ({ userInfo = {} }) => {
-        await this.saveProfile(
-          {
-            nickname: String(userInfo.nickName || '').trim()
-          },
-          { toastText: '已同步微信昵称' }
-        );
-      },
-      fail: () => {
-        wx.showToast({
-          title: '未获取到微信昵称',
-          icon: 'none'
-        });
-      }
-    });
   },
   onCopyUserId() {
     const userId = this.data.userId;
