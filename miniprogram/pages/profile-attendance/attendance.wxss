@@ -1,0 +1,101 @@
+.section-card {
+  margin-bottom: 20rpx;
+}
+
+.hint-text,
+.preview-text {
+  display: block;
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+.preview-card {
+  margin-top: 20rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 24rpx;
+  background: #f8fafc;
+}
+
+.preview-label,
+.preview-value {
+  display: block;
+}
+
+.preview-label {
+  color: #9ca3af;
+  font-size: 22rpx;
+}
+
+.preview-value {
+  margin-top: 8rpx;
+  color: #111827;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.field-block {
+  margin-top: 20rpx;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 10rpx;
+  font-size: 24rpx;
+  color: #6b7280;
+}
+
+.field-box {
+  min-height: 84rpx;
+  padding: 0 24rpx;
+  border-radius: 20rpx;
+  background: #f9fafb;
+  display: flex;
+  align-items: center;
+}
+
+.switch-row {
+  margin-top: 20rpx;
+}
+
+.save-button {
+  margin-top: 12rpx;
+  color: #ffffff;
+  border: none;
+  border-radius: 999rpx;
+  height: 88rpx;
+}
+
+.elder-mode .section-title {
+  font-size: 34rpx;
+}
+
+.elder-mode .hint-text,
+.elder-mode .preview-text {
+  font-size: 28rpx;
+}
+
+.elder-mode .preview-label {
+  font-size: 26rpx;
+}
+
+.elder-mode .preview-value {
+  font-size: 32rpx;
+}
+
+.elder-mode .field-label {
+  font-size: 28rpx;
+}
+
+.elder-mode .field-box {
+  min-height: 96rpx;
+  font-size: 32rpx;
+}
+
+.elder-mode .switch-row text {
+  font-size: 32rpx;
+}
+
+.elder-mode .save-button {
+  height: 104rpx;
+  font-size: 32rpx;
+}

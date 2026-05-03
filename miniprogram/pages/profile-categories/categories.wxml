@@ -1,0 +1,64 @@
+<view class="container {{elderMode ? 'elder-mode' : ''}}">
+  <view class="card section-card">
+    <text class="section-title">计件类型与产品</text>
+    <text class="hint-text">这里统一维护按件、按箱、按吨这类计件类型，以及每个类型下面的产品名称。首页“记一笔”和统计页都会同步使用。</text>
+
+    <block wx:for="{{pieceworkGroups}}" wx:for-item="group" wx:for-index="groupIndex" wx:key="groupIndex">
+      <view class="piecework-group-card">
+        <view class="row-item row-item-top">
+          <input
+            class="field-input row-input"
+            placeholder="输入计件类型，如 按件"
+            value="{{group.typeLabel}}"
+            data-index="{{groupIndex}}"
+            bindinput="onPieceworkTypeInput"
+          />
+          <text wx:if="{{pieceworkGroups.length > 1}}" class="mini-action remove-action" data-index="{{groupIndex}}" bindtap="onRemovePieceworkGroup">删除类型</text>
+        </view>
+
+        <block wx:for="{{group.products}}" wx:for-item="product" wx:for-index="productIndex" wx:key="productIndex">
+          <view class="row-item">
+            <input
+              class="field-input row-input"
+              placeholder="输入产品名，如 产品A"
+              value="{{product.label}}"
+              data-group-index="{{groupIndex}}"
+              data-product-index="{{productIndex}}"
+              bindinput="onPieceworkProductInput"
+            />
+            <text wx:if="{{group.products.length > 1}}" class="mini-action remove-action" data-group-index="{{groupIndex}}" data-product-index="{{productIndex}}" bindtap="onRemovePieceworkProduct">删除产品</text>
+          </view>
+        </block>
+
+        <view class="add-action small-add-action" style="color: {{themeColor}}" data-group-index="{{groupIndex}}" bindtap="onAddPieceworkProduct">新增产品</view>
+      </view>
+    </block>
+
+    <view class="add-action" style="color: {{themeColor}}" bindtap="onAddPieceworkGroup">新增计件类型</view>
+  </view>
+
+  <view class="card section-card">
+    <text class="section-title">自定义分类</text>
+    <text class="hint-text">这里新增的分类会出现在首页“记一笔”和统计页的筛选里。</text>
+
+    <block wx:for="{{rows}}" wx:key="key">
+      <view class="row-item">
+        <input
+          class="field-input row-input"
+          placeholder="输入分类名称，如 奖金 / 住宿补贴 / 罚款"
+          value="{{item.label}}"
+          data-index="{{index}}"
+          bindinput="onLabelInput"
+        />
+        <picker range="{{signOptions}}" value="{{item.signIndex}}" data-index="{{index}}" bindchange="onSignChange">
+          <view class="mini-box">{{signOptions[item.signIndex]}}</view>
+        </picker>
+        <text class="mini-action remove-action" data-index="{{index}}" bindtap="onRemove">删除</text>
+      </view>
+    </block>
+
+    <view class="add-action" style="color: {{themeColor}}" bindtap="onAdd">新增分类</view>
+  </view>
+
+  <button class="save-button" style="background: {{themeColor}}" bindtap="onSave">保存设置</button>
+</view>

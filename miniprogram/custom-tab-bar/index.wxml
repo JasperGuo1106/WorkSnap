@@ -1,0 +1,15 @@
+<view class="tabbar {{elderMode ? 'elder-mode' : ''}} {{hidden ? 'tabbar-hidden' : ''}}">
+  <view class="tabbar-inner">
+    <block wx:for="{{list}}" wx:key="key">
+      <view class="tab-item" data-path="{{item.pagePath}}" data-index="{{index}}" bindtap="onSwitchTab">
+        <image class="tab-icon" src="{{item.icon}}" mode="aspectFit" binderror="onIconError" />
+        <view
+          wx:if="{{!item.hideText}}"
+          class="tab-text {{selected === index ? 'tab-text-active' : ''}}"
+          style="{{selected === index ? 'color:' + themeColor : ''}}"
+        >{{item.text}}</view>
+      </view>
+    </block>
+  </view>
+  <view class="tabbar-safe"></view>
+</view>

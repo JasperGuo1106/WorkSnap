@@ -1,0 +1,79 @@
+page {
+  min-height: 100%;
+  background: #f5f7fa;
+  color: #1f2937;
+  font-size: 28rpx;
+}
+
+view,
+text,
+button,
+input,
+picker,
+switch {
+  box-sizing: border-box;
+}
+
+button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.container {
+  padding: 24rpx;
+}
+
+.tab-page {
+  padding-bottom: calc(24rpx + 160rpx + env(safe-area-inset-bottom));
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 28rpx;
+  padding: 24rpx;
+  box-shadow: 0 16rpx 48rpx rgba(15, 23, 42, 0.05);
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.muted {
+  color: #6b7280;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.space-between {
+  justify-content: space-between;
+}
+
+.pill-button {
+  min-width: 160rpx;
+  height: 72rpx;
+  padding: 0 28rpx;
+  color: #ffffff;
+  font-size: 26rpx;
+  border-radius: 999rpx;
+  border: none;
+  margin: 0;
+}
+
+.ghost-button {
+  min-width: 160rpx;
+  height: 72rpx;
+  padding: 0 28rpx;
+  color: #1f2937;
+  font-size: 26rpx;
+  border-radius: 999rpx;
+  border: none;
+  background: #f3f4f6;
+  margin: 0;
+}

@@ -1,0 +1,68 @@
+.section-card {
+  margin-bottom: 20rpx;
+}
+
+.hint-text,
+.preview-text {
+  display: block;
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+.field-block {
+  margin-top: 20rpx;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 10rpx;
+  font-size: 24rpx;
+  color: #6b7280;
+}
+
+.field-box {
+  min-height: 84rpx;
+  padding: 0 24rpx;
+  border-radius: 20rpx;
+  background: #f9fafb;
+  display: flex;
+  align-items: center;
+}
+
+.export-button {
+  margin-top: 20rpx;
+  width: 100%;
+}
+
+.export-result {
+  margin-top: 16rpx;
+}
+
+.divider-line {
+  height: 1rpx;
+  background: #f3f4f6;
+  margin: 22rpx 0;
+}
+
+.elder-mode .section-title {
+  font-size: 34rpx;
+}
+
+.elder-mode .hint-text,
+.elder-mode .preview-text {
+  font-size: 28rpx;
+}
+
+.elder-mode .field-label {
+  font-size: 28rpx;
+}
+
+.elder-mode .field-box {
+  min-height: 96rpx;
+  font-size: 32rpx;
+}
+
+.elder-mode .export-button {
+  height: 104rpx;
+  font-size: 32rpx;
+}

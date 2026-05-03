@@ -1,0 +1,308 @@
+<view class="container tab-page {{elderMode ? 'elder-mode' : ''}}">
+  <view wx:if="{{reminderVisible}}" class="card reminder-card">
+    <text class="reminder-title">记录提醒</text>
+    <text class="reminder-text">{{reminderText}}</text>
+  </view>
+
+  <view class="card home-calendar-card">
+    <view class="calendar-toolbar">
+      <view class="calendar-nav-btn" bindtap="onPrevMonth">‹</view>
+      <view class="calendar-title-box">
+        <text class="calendar-title">{{monthLabel}}</text>
+      </view>
+      <view class="calendar-nav-btn" bindtap="onNextMonth">›</view>
+    </view>
+
+    <view class="week-row">
+      <block wx:for="{{weekdays}}" wx:key="*this">
+        <view class="week-item">{{item}}</view>
+      </block>
+    </view>
+
+    <view class="day-grid">
+      <block wx:for="{{calendarDays}}" wx:key="date">
+        <view
+          class="day-cell {{item.inMonth ? '' : 'muted-cell'}} {{item.isSelected ? 'selected-cell' : ''}}"
+          style="{{item.isSelected ? 'background: linear-gradient(180deg, ' + themeColor + '22 0%, #ffffff 100%); border-color:' + themeColor + '; color:#111827;' : ''}}"
+          data-date="{{item.date}}"
+          bindtap="onPickDate"
+        >
+          <text class="day-number">{{item.day}}</text>
+          <text
+            wx:if="{{item.inMonth && item.isToday}}"
+            class="today-tag {{item.isSelected ? 'today-tag-active' : ''}}"
+            style="{{item.isSelected ? 'color:' + themeColor + ';' : 'background:' + themeColor + '16; color:' + themeColor + ';'}}"
+          >今</text>
+          <text wx:if="{{item.inMonth && item.count}}" class="day-count {{item.isSelected ? 'light-text' : ''}}">{{item.count}}笔</text>
+          <text
+            wx:if="{{item.inMonth && item.netIncome}}"
+            class="day-income {{item.netIncome < 0 ? 'negative' : ''}}"
+            style="{{item.netIncome >= 0 ? 'color:' + themeColor + ';' : ''}}"
+          >{{item.netIncome > 0 ? '+' : ''}}{{item.netIncome}}</text>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="card overview-card">
+    <view class="overview-grid">
+      <view class="overview-item">
+        <text class="overview-label">月收入</text>
+        <text class="overview-value" style="color: {{themeColor}}">{{monthSummary.monthIncome}}元</text>
+      </view>
+      <view class="overview-item">
+        <text class="overview-label">月工时</text>
+        <text class="overview-value" style="color: {{themeColor}}">{{monthSummary.monthHours}}时</text>
+      </view>
+      <view class="overview-item">
+        <text class="overview-label">补贴收入</text>
+        <text class="overview-value" style="color: {{themeColor}}">{{monthSummary.subsidyIncome}}元</text>
+      </view>
+      <view class="overview-item">
+        <text class="overview-label">工作天数</text>
+        <text class="overview-value" style="color: {{themeColor}}">{{monthSummary.workDays}}天</text>
+      </view>
+      <view class="overview-item">
+        <text class="overview-label">计件收入</text>
+        <text class="overview-value" style="color: {{themeColor}}">{{monthSummary.pieceworkIncome}}元</text>
+      </view>
+      <view class="overview-item">
+        <text class="overview-label">计件数量</text>
+        <text class="overview-value" style="color: {{themeColor}}">{{monthSummary.pieceworkQuantity}}件</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="home-action-row">
+    <button class="home-action-btn primary-btn" style="background: {{themeColor}}" bindtap="openQuickCreate">
+      + 记工时 / 计件等
+    </button>
+    <button class="home-action-btn secondary-btn" style="color: {{themeColor}}; border-color: {{themeColor}}" bindtap="openDayRecords">
+      当天记录
+    </button>
+  </view>
+
+  <view class="summary-row compact-summary">
+    <view class="card summary-card">
+      <text class="summary-label">今日净收入</text>
+      <text class="summary-value" style="color: {{themeColor}}">{{summary.netIncome}}</text>
+      <text class="summary-helper">{{selectedDate}}</text>
+    </view>
+    <view class="card summary-card">
+      <text class="summary-label">今日记录</text>
+      <text class="summary-value" style="color: {{themeColor}}">{{summary.recordCount}}</text>
+      <text class="summary-helper">当天累计</text>
+    </view>
+  </view>
+
+  <view wx:if="{{dayPanelVisible}}" class="editor-mask {{dayPanelClosing ? 'mask-leave' : 'mask-enter'}}" bindtap="closeDayPanel">
+    <view class="editor-panel day-panel {{dayPanelClosing ? 'panel-leave' : 'panel-enter'}}" catchtap="noop">
+      <view class="row space-between editor-head">
+        <view>
+          <text class="section-title">{{selectedDate}} 记录</text>
+          <text class="day-panel-subtitle">点击记录可编辑，右上角可继续新增。</text>
+        </view>
+        <text class="editor-close" bindtap="closeDayPanel">关闭</text>
+      </view>
+
+      <view class="row space-between day-panel-toolbar">
+        <view class="day-summary-pill">
+          <text class="day-summary-title">净收入</text>
+          <text class="day-summary-value" style="color: {{themeColor}}">{{summary.netIncome}}</text>
+        </view>
+        <button class="pill-button" style="background: {{themeColor}}" bindtap="openCreate">记一笔</button>
+      </view>
+
+      <view wx:if="{{!dailyRecords.length}}" class="empty-wrap day-empty">
+        <text class="empty-title">当天还没有记录</text>
+        <text class="empty-subtitle">可以从这里快速添加工时、日结、计件、补贴和扣款。</text>
+      </view>
+
+      <block wx:for="{{dailyRecords}}" wx:key="id">
+        <view class="record-item">
+          <view class="row space-between record-row">
+            <view class="record-left">
+              <view class="row title-row">
+                <view class="record-icon" style="background: {{item.categoryColor}}">{{item.categoryIconText}}</view>
+                <text class="record-category" style="color: {{item.categoryColor}}">{{item.categoryLabel}}</text>
+                <text class="record-option">{{item.displayOptionLabel}}</text>
+              </view>
+              <text class="record-value">{{item.valueText}}</text>
+              <text wx:if="{{item.note}}" class="record-note">{{item.note}}</text>
+            </view>
+            <view class="record-right">
+              <text class="record-amount {{item.amountClass}}">{{item.amountText}}</text>
+              <view class="row action-row">
+                <text class="action-text" data-id="{{item.id}}" bindtap="onEditRecord">编辑</text>
+                <text class="action-text delete-text" data-id="{{item.id}}" bindtap="onDeleteRecord">删除</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view wx:if="{{editorVisible}}" class="editor-mask {{editorClosing ? 'mask-leave' : 'mask-enter'}}" bindtap="requestCloseEditor">
+    <view class="editor-panel record-editor-panel {{editorClosing ? 'panel-leave' : 'panel-enter'}}" catchtap="noop">
+      <view class="row space-between editor-head fixed-editor-head">
+        <text class="section-title">{{editorTitle}}</text>
+        <view class="editor-close-button" bindtap="requestCloseEditor">关闭</view>
+      </view>
+      <scroll-view scroll-y class="editor-scroll" enhanced="true">
+        <view class="editor-body">
+          <view class="editor-tip-card" style="border-color: {{activeDef.color}}22;">
+            <text class="editor-tip-title">{{activeDef.label}}</text>
+            <text class="editor-tip-desc">按照分类填写工时、金额或数量，系统会自动计算收入。</text>
+          </view>
+
+          <view wx:if="{{saveFeedbackVisible}}" class="save-feedback-card" style="border-color: {{themeColor}}22;">
+            <text class="save-feedback-title">{{saveFeedbackTitle}}</text>
+            <text class="save-feedback-desc">{{saveFeedbackDesc}}</text>
+          </view>
+
+          <view class="field-block">
+            <text class="field-label">记录日期</text>
+            <picker mode="date" value="{{form.date}}" bindchange="onDatePickerChange">
+              <view class="field-box picker-box">{{form.date}}</view>
+            </picker>
+          </view>
+
+          <view class="field-block">
+            <text class="field-label">分类</text>
+            <picker range="{{categoryLabels}}" value="{{categoryIndex}}" bindchange="onCategoryPickerChange">
+              <view class="field-box picker-box">{{categoryLabels[categoryIndex]}}</view>
+            </picker>
+          </view>
+
+          <view wx:if="{{showPieceworkTypeField}}" class="field-block">
+            <text class="field-label">计件类型</text>
+            <picker range="{{pieceworkTypeList}}" value="{{pieceworkTypeIndex}}" bindchange="onPieceworkTypeChange">
+              <view class="field-box picker-box">{{pieceworkTypeList[pieceworkTypeIndex]}}</view>
+            </picker>
+            <view class="shortcut-row">
+              <block wx:for="{{pieceworkTypeList}}" wx:key="*this">
+                <view
+                  class="shortcut-chip {{item === form.pieceworkTypeLabel ? 'shortcut-chip-active' : ''}}"
+                  style="{{item === form.pieceworkTypeLabel ? 'background:' + themeColor + '; border-color:' + themeColor + '; color:#ffffff;' : ''}}"
+                  data-type-label="{{item}}"
+                  bindtap="onTapPieceworkTypeShortcut"
+                >
+                  {{item}}
+                </view>
+              </block>
+            </view>
+          </view>
+
+          <view wx:if="{{showPieceworkTypeField && pieceworkRecentCombos.length}}" class="field-block">
+            <text class="field-label">最近使用</text>
+            <view class="shortcut-grid">
+              <block wx:for="{{pieceworkRecentCombos}}" wx:key="key">
+                <view
+                  class="shortcut-card {{item.typeLabel === form.pieceworkTypeLabel && item.optionLabel === form.optionLabel ? 'shortcut-card-active' : ''}}"
+                  style="{{item.typeLabel === form.pieceworkTypeLabel && item.optionLabel === form.optionLabel ? 'border-color:' + themeColor + '; background:' + themeColor + '12;' : ''}}"
+                  data-type-label="{{item.typeLabel}}"
+                  data-option-label="{{item.optionLabel}}"
+                  bindtap="onTapPieceworkRecent"
+                >
+                  <text class="shortcut-card-title">{{item.label}}</text>
+                  <text class="shortcut-card-desc">单位：{{item.unitLabel}}</text>
+                </view>
+              </block>
+            </view>
+          </view>
+
+          <view class="field-block">
+            <text class="field-label">{{showPieceworkTypeField ? '产品名称' : '选项'}}</text>
+            <picker range="{{optionList}}" value="{{optionIndex}}" bindchange="onOptionPickerChange">
+              <view class="field-box picker-box">{{optionList[optionIndex]}}</view>
+            </picker>
+            <view class="shortcut-row">
+              <block wx:for="{{optionList}}" wx:key="*this">
+                <view
+                  class="shortcut-chip {{item === form.optionLabel ? 'shortcut-chip-active' : ''}}"
+                  style="{{item === form.optionLabel ? 'background:' + activeDef.color + '; border-color:' + activeDef.color + '; color:#ffffff;' : ''}}"
+                  data-index="{{index}}"
+                  bindtap="onTapOption"
+                >
+                  {{item}}
+                </view>
+              </block>
+            </view>
+          </view>
+
+          <view wx:if="{{showHoursFields}}" class="row field-split">
+            <view class="field-half">
+              <text class="field-label">工时</text>
+              <input class="input-box" type="digit" placeholder="如 8" value="{{form.hours}}" data-field="hours" bindinput="onInput" />
+            </view>
+            <view class="field-half">
+              <text class="field-label">单价</text>
+              <input class="input-box" type="digit" placeholder="如 25" value="{{form.unitPrice}}" data-field="unitPrice" bindinput="onInput" />
+            </view>
+          </view>
+
+          <view wx:if="{{showHoursFields && quickHourList.length}}" class="field-block">
+            <text class="field-label">常用时长</text>
+            <view class="shortcut-row">
+              <block wx:for="{{quickHourList}}" wx:key="value">
+                <view
+                  class="shortcut-chip {{item.active ? 'shortcut-chip-active' : ''}}"
+                  style="{{item.active ? 'background:' + themeColor + '; border-color:' + themeColor + '; color:#ffffff;' : ''}}"
+                  data-value="{{item.value}}"
+                  bindtap="onTapQuickHour"
+                >
+                  {{item.label}}
+                </view>
+              </block>
+            </view>
+          </view>
+
+          <view wx:if="{{showQuantityFields}}" class="row field-split">
+            <view class="field-half">
+              <text class="field-label">{{showPieceworkTypeField ? '数量（' + pieceworkUnitLabel + '）' : '数量'}}</text>
+              <input class="input-box" type="digit" placeholder="{{showPieceworkTypeField ? '如 100' + pieceworkUnitLabel : '如 100'}}" value="{{form.quantity}}" data-field="quantity" bindinput="onInput" />
+            </view>
+            <view class="field-half">
+              <text class="field-label">单价</text>
+              <input class="input-box" type="digit" placeholder="如 1.5" value="{{form.unitPrice}}" data-field="unitPrice" bindinput="onInput" />
+            </view>
+          </view>
+
+          <text wx:if="{{showPieceworkTypeField}}" class="field-helper">当前单位：{{pieceworkUnitLabel}}，保存后会默认回显最近一次使用的类型和产品。</text>
+
+          <view wx:if="{{showAmountField}}" class="field-block">
+            <text class="field-label">金额</text>
+            <input class="input-box" type="digit" placeholder="请输入金额" value="{{form.amount}}" data-field="amount" bindinput="onInput" />
+          </view>
+
+          <view class="field-block">
+            <text class="field-label">备注</text>
+            <input class="input-box" placeholder="可填写班次、工地、说明" value="{{form.note}}" data-field="note" bindinput="onInput" />
+          </view>
+
+          <view class="field-block">
+            <text class="field-label">{{formPreviewAmount < 0 ? '支出' : '收入'}}</text>
+            <view
+              class="field-box income-preview {{formPreviewAmount < 0 ? 'negative' : ''}}"
+              style="{{formPreviewAmount >= 0 ? 'color:' + themeColor + ';' : ''}}"
+            >
+              {{formPreviewAmount > 0 ? '+' : ''}}{{formPreviewAmount}}
+            </view>
+          </view>
+
+        </view>
+      </scroll-view>
+      <view class="editor-action-row">
+        <block wx:if="{{saveFeedbackVisible}}">
+          <button class="editor-action-btn cancel-btn" bindtap="onFinishAfterSave">完成</button>
+          <button class="editor-action-btn confirm-btn" style="background: {{themeColor}}" bindtap="onContinueRecord">继续记录</button>
+        </block>
+        <block wx:else>
+          <button class="editor-action-btn cancel-btn" bindtap="requestCloseEditor">取消</button>
+          <button class="editor-action-btn confirm-btn" style="background: {{themeColor}}" bindtap="saveRecord">保存</button>
+        </block>
+      </view>
+    </view>
+  </view>
+</view>

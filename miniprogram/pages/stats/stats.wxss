@@ -1,0 +1,554 @@
+.control-card,
+.chart-card,
+.fold-card {
+  margin-bottom: 20rpx;
+}
+
+.chart-mode-pill {
+  min-width: 148rpx;
+  height: 64rpx;
+  border-radius: 999rpx;
+  background: #f3f4f6;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.chart-mode-pill-active {
+  box-shadow: 0 10rpx 24rpx rgba(59, 130, 246, 0.14);
+}
+
+.chart-subtitle {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #9ca3af;
+}
+
+.field-box {
+  min-height: 68rpx;
+  padding: 0 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+  background: #f9fafb;
+}
+
+.chart-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 28rpx;
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #f3f4f6;
+}
+
+.chart-legend-item {
+  display: flex;
+  align-items: center;
+}
+
+.chart-legend-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  margin-right: 10rpx;
+}
+
+.expense-dot {
+  background: #fca5a5;
+}
+
+.chart-legend-text {
+  color: #6b7280;
+  font-size: 22rpx;
+}
+
+.toolbar-block {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 18rpx;
+}
+
+.toolbar-block-last {
+  margin-bottom: 0;
+}
+
+.toolbar-label {
+  width: 72rpx;
+  flex-shrink: 0;
+  padding-top: 18rpx;
+  color: #6b7280;
+  font-size: 26rpx;
+}
+
+.toolbar-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.toolbar-pills {
+  display: flex;
+  gap: 14rpx;
+}
+
+.range-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.mini-picker-box {
+  min-width: 144rpx;
+  justify-content: center;
+  font-size: 24rpx;
+}
+
+.range-box {
+  flex: 1;
+  min-width: 0;
+  justify-content: center;
+  padding: 0 16rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.full-picker-box {
+  justify-content: flex-start;
+  font-size: 24rpx;
+}
+
+.range-nav-btn {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 16rpx;
+  background: #f9fafb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  font-size: 34rpx;
+}
+
+.overview-card {
+  padding-top: 22rpx;
+}
+
+.overview-divider {
+  height: 1rpx;
+  background: #f3f4f6;
+  margin: 8rpx 0 20rpx;
+}
+
+.hero-metric-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.hero-metric-label {
+  color: #6b7280;
+  font-size: 28rpx;
+}
+
+.hero-metric-value-wrap,
+.key-metric-inline {
+  display: flex;
+  align-items: baseline;
+}
+
+.hero-metric-value {
+  font-size: 52rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hero-metric-unit,
+.key-metric-unit {
+  margin-left: 8rpx;
+  color: #4b5563;
+  font-size: 26rpx;
+}
+
+.income-text {
+  color: #f97316;
+}
+
+.blue-text {
+  color: #2563eb;
+}
+
+.key-metric-grid {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 22rpx;
+}
+
+.key-metric-item {
+  flex: 1;
+  padding: 22rpx 20rpx;
+  border-radius: 20rpx;
+  background: #f8fafc;
+}
+
+.key-metric-label {
+  display: block;
+  color: #6b7280;
+  font-size: 22rpx;
+}
+
+.key-metric-value {
+  font-size: 38rpx;
+  font-weight: 700;
+}
+
+.overview-mini-list {
+  margin-top: 18rpx;
+  border-top: 1rpx solid #f3f4f6;
+}
+
+.overview-mini-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #f3f4f6;
+}
+
+.overview-mini-label {
+  color: #6b7280;
+  font-size: 24rpx;
+}
+
+.overview-mini-value {
+  color: #111827;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.expense {
+  color: #dc2626;
+}
+
+.chart-head,
+.fold-head {
+  margin-bottom: 18rpx;
+}
+
+.chart-tip,
+.fold-text {
+  color: #9ca3af;
+  font-size: 22rpx;
+}
+
+.chart-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.line-chart {
+  position: relative;
+  height: 236rpx;
+  padding-bottom: 34rpx;
+}
+
+.chart-axis-line {
+  position: absolute;
+  left: 72rpx;
+  right: 0;
+  height: 1rpx;
+  background: #eef2f7;
+}
+
+.chart-axis-label {
+  position: absolute;
+  left: 0;
+  width: 64rpx;
+  text-align: right;
+  color: #9ca3af;
+  font-size: 20rpx;
+  line-height: 1;
+}
+
+.line-segment {
+  position: absolute;
+  height: 4rpx;
+  transform-origin: left center;
+  border-radius: 999rpx;
+}
+
+.line-point-wrap {
+  position: absolute;
+  width: 16rpx;
+  height: 16rpx;
+  margin-left: -8rpx;
+  margin-top: -8rpx;
+}
+
+.line-point {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  box-shadow: 0 0 0 8rpx rgba(59, 130, 246, 0.12);
+}
+
+.line-label {
+  position: absolute;
+  bottom: 0;
+  width: 52rpx;
+  text-align: center;
+  color: #9ca3af;
+  font-size: 20rpx;
+}
+
+.bar-chart {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 220rpx;
+  padding-top: 12rpx;
+  padding-left: 72rpx;
+}
+
+.bar-group {
+  width: 88rpx;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.bar-columns {
+  width: 100%;
+  height: 176rpx;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10rpx;
+}
+
+.bar {
+  width: 22rpx;
+  border-radius: 12rpx 12rpx 0 0;
+}
+
+.income-bar {
+  opacity: 0.95;
+}
+
+.expense-bar {
+  background: #fca5a5;
+}
+
+.bar-label {
+  margin-top: 12rpx;
+  color: #9ca3af;
+  font-size: 20rpx;
+}
+
+.empty-state {
+  padding-top: 20rpx;
+  color: #9ca3af;
+}
+
+.breakdown-row {
+  padding: 22rpx 0;
+  border-top: 1rpx solid #f3f4f6;
+}
+
+.color-dot {
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+  margin-right: 12rpx;
+}
+
+.breakdown-label {
+  font-size: 28rpx;
+}
+
+.breakdown-right {
+  text-align: right;
+}
+
+.breakdown-amount,
+.breakdown-count {
+  display: block;
+}
+
+.breakdown-amount {
+  font-weight: 600;
+}
+
+.breakdown-count {
+  margin-top: 6rpx;
+  color: #9ca3af;
+  font-size: 22rpx;
+}
+
+.bill-row {
+  padding: 22rpx 0;
+  border-top: 1rpx solid #f3f4f6;
+}
+
+.bill-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.bill-title-row {
+  gap: 12rpx;
+}
+
+.bill-icon {
+  width: 38rpx;
+  height: 38rpx;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.bill-category {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.bill-date,
+.bill-value,
+.bill-note {
+  color: #6b7280;
+  font-size: 24rpx;
+}
+
+.bill-value,
+.bill-note {
+  display: block;
+  margin-top: 8rpx;
+}
+
+.bill-amount {
+  margin-left: 20rpx;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.positive {
+  color: #059669;
+}
+
+.negative {
+  color: #dc2626;
+}
+
+.elder-mode .section-title {
+  font-size: 34rpx;
+}
+
+.elder-mode .chart-subtitle,
+.elder-mode .chart-tip,
+.elder-mode .fold-text,
+.elder-mode .chart-legend-text,
+.elder-mode .chart-axis-label {
+  font-size: 26rpx;
+}
+
+.elder-mode .chart-mode-pill {
+  min-width: 168rpx;
+  height: 76rpx;
+  font-size: 28rpx;
+}
+
+.elder-mode .toolbar-label {
+  width: 84rpx;
+  padding-top: 22rpx;
+  font-size: 30rpx;
+}
+
+.elder-mode .field-box {
+  min-height: 84rpx;
+  border-radius: 18rpx;
+}
+
+.elder-mode .mini-picker-box,
+.elder-mode .full-picker-box {
+  font-size: 28rpx;
+}
+
+.elder-mode .range-box {
+  font-size: 32rpx;
+}
+
+.elder-mode .range-nav-btn {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 18rpx;
+  font-size: 40rpx;
+}
+
+.elder-mode .hero-metric-label {
+  font-size: 32rpx;
+}
+
+.elder-mode .hero-metric-value {
+  font-size: 60rpx;
+}
+
+.elder-mode .hero-metric-unit,
+.elder-mode .key-metric-unit {
+  font-size: 30rpx;
+}
+
+.elder-mode .key-metric-item {
+  padding: 26rpx 22rpx;
+}
+
+.elder-mode .key-metric-label {
+  font-size: 26rpx;
+}
+
+.elder-mode .key-metric-value {
+  font-size: 44rpx;
+}
+
+.elder-mode .overview-mini-label {
+  font-size: 28rpx;
+}
+
+.elder-mode .overview-mini-value {
+  font-size: 30rpx;
+}
+
+.elder-mode .breakdown-row,
+.elder-mode .bill-row {
+  padding: 28rpx 0;
+}
+
+.elder-mode .breakdown-label,
+.elder-mode .bill-category {
+  font-size: 32rpx;
+}
+
+.elder-mode .breakdown-count,
+.elder-mode .bill-date,
+.elder-mode .bill-value,
+.elder-mode .bill-note {
+  font-size: 28rpx;
+}
+
+.elder-mode .bill-icon {
+  width: 44rpx;
+  height: 44rpx;
+  font-size: 26rpx;
+}
+
+.elder-mode .bill-amount {
+  font-size: 34rpx;
+}

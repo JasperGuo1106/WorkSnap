@@ -1,0 +1,24 @@
+<view class="container {{elderMode ? 'elder-mode' : ''}}">
+  <view class="card section-card">
+    <text class="section-title">数据导出</text>
+    <text class="hint-text">导出支持按日、周、月生成 CSV，可分享到微信或导入表格。导入时会自动补齐缺失的自定义分类/计件类型与产品。</text>
+    <view class="field-block">
+      <text class="field-label">导出周期</text>
+      <picker range="{{exportTypes}}" value="{{exportTypeIndex}}" bindchange="onExportTypeChange">
+        <view class="field-box">按{{exportTypeLabel}}导出</view>
+      </picker>
+    </view>
+    <view class="field-block">
+      <text class="field-label">基准日期</text>
+      <picker mode="date" value="{{exportDate}}" bindchange="onExportDateChange">
+        <view class="field-box">{{exportDate}}</view>
+      </picker>
+    </view>
+    <button class="ghost-button export-button" style="color: {{themeColor}}; border-color: {{themeColor}}" bindtap="onExport">导出 CSV</button>
+    <button wx:if="{{lastExportFilePath}}" class="ghost-button export-button" style="color: {{themeColor}}; border-color: {{themeColor}}" bindtap="onShareExport">分享到微信</button>
+    <text wx:if="{{exportResultText}}" class="preview-text export-result">{{exportResultText}}</text>
+    <view class="divider-line"></view>
+    <button class="ghost-button export-button" style="color: {{themeColor}}; border-color: {{themeColor}}" bindtap="onImport">从微信导入 CSV</button>
+    <text wx:if="{{importResultText}}" class="preview-text export-result">{{importResultText}}</text>
+  </view>
+</view>

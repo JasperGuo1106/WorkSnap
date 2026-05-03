@@ -1,0 +1,21 @@
+<view class="container {{elderMode ? 'elder-mode' : ''}}">
+  <view class="card section-card">
+    <text class="section-title">主题设置</text>
+    <text class="hint-text">界面主底色保持白色，主题色主要作用于高亮、按钮和图表。</text>
+    <view class="preview-card">
+      <view class="preview-dot" style="background: {{themeColor}}"></view>
+      <view class="preview-info">
+        <text class="preview-title">当前主题色</text>
+        <text class="preview-value">{{themeColor}}</text>
+      </view>
+    </view>
+    <block wx:for="{{themeOptions}}" wx:key="value">
+      <view class="theme-item {{themeColor === item.value ? 'theme-item-active' : ''}}" data-value="{{item.value}}" bindtap="onSelectTheme">
+        <view class="theme-dot" style="background: {{item.value}}"></view>
+        <text class="theme-name">{{item.name}}</text>
+        <text wx:if="{{themeColor === item.value}}" class="theme-state" style="color: {{item.value}}">已选中</text>
+      </view>
+    </block>
+  </view>
+  <button class="save-button" style="background: {{themeColor}}" bindtap="onSave">保存主题</button>
+</view>

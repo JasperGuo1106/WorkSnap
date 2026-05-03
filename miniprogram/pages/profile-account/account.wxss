@@ -1,0 +1,70 @@
+.section-card {
+  margin-bottom: 20rpx;
+}
+
+.hint-text {
+  display: block;
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+.user-id-box {
+  margin-top: 20rpx;
+  padding: 24rpx;
+  border-radius: 24rpx;
+  background: #f8fafc;
+}
+
+.user-id-head {
+  align-items: center;
+}
+
+.user-id-label,
+.user-id-value {
+  display: block;
+}
+
+.user-id-label {
+  color: #9ca3af;
+  font-size: 22rpx;
+}
+
+.user-id-value {
+  margin-top: 12rpx;
+  color: #111827;
+  width: 100%;
+  line-height: 1.6;
+  word-break: break-all;
+  box-sizing: border-box;
+}
+
+.copy-button {
+  min-width: 140rpx;
+  height: 72rpx;
+  padding: 0 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.elder-mode .section-title {
+  font-size: 34rpx;
+}
+
+.elder-mode .hint-text {
+  font-size: 28rpx;
+}
+
+.elder-mode .user-id-label {
+  font-size: 26rpx;
+}
+
+.elder-mode .user-id-value {
+  font-size: 30rpx;
+}
+
+.elder-mode .copy-button {
+  height: 88rpx;
+  min-width: 168rpx;
+  font-size: 32rpx;
+}

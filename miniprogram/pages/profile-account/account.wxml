@@ -1,0 +1,13 @@
+<view class="container {{elderMode ? 'elder-mode' : ''}}">
+  <view class="card section-card">
+    <text class="section-title">身份信息</text>
+    <text class="hint-text">用户 ID 用于区分本机数据，导入导出时也可作为识别参考。</text>
+    <view class="user-id-box">
+      <view class="row space-between user-id-head">
+        <text class="user-id-label">用户 ID</text>
+        <button class="ghost-button copy-button" style="color: {{themeColor}}; border-color: {{themeColor}}; width: 118rpx; display: flex; box-sizing: border-box; left: 202rpx; top: 51rpx; position: relative" bindtap="onCopyUserId">复制</button>
+      </view>
+      <text class="user-id-value">{{userId}}</text>
+    </view>
+  </view>
+</view>

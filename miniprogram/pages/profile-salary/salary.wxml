@@ -1,0 +1,16 @@
+<view class="container {{elderMode ? 'elder-mode' : ''}}">
+  <view class="card section-card">
+    <text class="section-title">基本工资</text>
+    <text class="hint-text">这里只保留基本工资设置。计件类型、产品名称和其他自定义分类已统一放到“自定义分类”页面管理。</text>
+    <view class="row space-between switch-row">
+      <text>启用基本工资</text>
+      <switch color="{{themeColor}}" checked="{{settings.baseSalary.enabled}}" bindchange="onBaseSalarySwitch" />
+    </view>
+    <view class="field-block">
+      <text class="field-label">基本工资金额</text>
+      <input class="field-input" type="digit" placeholder="如 3500" value="{{settings.baseSalary.amount}}" bindinput="onBaseSalaryAmountInput" />
+    </view>
+  </view>
+
+  <button class="save-button" style="background: {{themeColor}}" bindtap="onSave">保存设置</button>
+</view>

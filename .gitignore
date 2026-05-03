@@ -1,0 +1,6 @@
+.DS_Store
+*.log
+
+.trae/
+
+miniprogram/project.private.config.json

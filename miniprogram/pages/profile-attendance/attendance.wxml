@@ -1,0 +1,33 @@
+<view class="container {{elderMode ? 'elder-mode' : ''}}">
+  <view class="card section-card">
+    <text class="section-title">考勤周期</text>
+    <text class="hint-text">调整周期后，统计页和其他日期相关页面会按新的周期规则展示。</text>
+    <view class="preview-card">
+      <text class="preview-label">当前周期</text>
+      <text class="preview-value">{{cyclePreview}}</text>
+    </view>
+    <view class="field-block">
+      <text class="field-label">周期起始日</text>
+      <picker range="{{cycleOptions}}" value="{{cycleIndex}}" bindchange="onCycleChange">
+        <view class="field-box">每月 {{settings.cycleStartDay}} 号</view>
+      </picker>
+    </view>
+  </view>
+
+  <view class="card section-card">
+    <text class="section-title">每日提醒</text>
+    <view class="row space-between switch-row">
+      <text>开启每日提醒</text>
+      <switch color="{{themeColor}}" checked="{{settings.dailyReminderEnabled}}" bindchange="onReminderSwitch" />
+    </view>
+    <view class="field-block">
+      <text class="field-label">提醒时间</text>
+      <picker mode="time" value="{{settings.dailyReminderTime}}" bindchange="onReminderTimeChange">
+        <view class="field-box">{{settings.dailyReminderTime}}</view>
+      </picker>
+    </view>
+    <text class="hint-text">当前为应用内提醒检查，后续接云端订阅消息时可直接复用这套设置。</text>
+  </view>
+
+  <button class="save-button" style="background: {{themeColor}}" bindtap="onSave">保存设置</button>
+</view>

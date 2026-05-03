@@ -1,0 +1,193 @@
+<view class="container tab-page {{elderMode ? 'elder-mode' : ''}}">
+  <view class="card chart-card">
+    <view class="row space-between chart-head">
+      <view>
+        <text class="section-title">趋势图</text>
+        <text class="chart-subtitle">{{chartMode === 'bar' ? '查看收入与支出变化' : '查看收入趋势变化'}}</text>
+      </view>
+      <text class="chart-tip">{{rangeLabel}}</text>
+    </view>
+    <scroll-view wx:if="{{chartMode === 'line'}}" scroll-x class="chart-scroll">
+      <view class="line-chart" style="{{chartWidthStyle}}">
+        <block wx:for="{{chartAxisLabels}}" wx:key="top">
+          <text class="chart-axis-label" style="top: calc({{item.top}} - 16rpx)">{{item.label}}</text>
+        </block>
+        <block wx:for="{{chartAxisLines}}" wx:key="top">
+          <view class="chart-axis-line" style="top: {{item.top}}"></view>
+        </block>
+        <block wx:for="{{lineSegments}}" wx:key="left">
+          <view class="line-segment" style="left: {{item.left}}rpx; top: {{item.top}}rpx; width: {{item.width}}rpx; transform: rotate({{item.rotate}}deg); background: {{themeColor}};"></view>
+        </block>
+        <block wx:for="{{linePoints}}" wx:key="date">
+          <view class="line-point-wrap" style="left: {{item.x}}rpx; top: {{item.y}}rpx;">
+            <view class="line-point" style="background: {{themeColor}}"></view>
+          </view>
+          <text class="line-label" style="left: {{item.labelLeft}}rpx;">{{item.label}}</text>
+        </block>
+      </view>
+    </scroll-view>
+    <scroll-view wx:else scroll-x class="chart-scroll">
+      <view class="bar-chart" style="{{chartWidthStyle}}">
+        <block wx:for="{{chartAxisLabels}}" wx:key="top">
+          <text class="chart-axis-label" style="top: calc({{item.top}} - 16rpx)">{{item.label}}</text>
+        </block>
+        <block wx:for="{{chartAxisLines}}" wx:key="top">
+          <view class="chart-axis-line" style="top: {{item.top}}"></view>
+        </block>
+        <block wx:for="{{trendData}}" wx:key="date">
+          <view class="bar-group">
+            <view class="bar-columns">
+              <view class="bar income-bar" style="height: {{item.incomeHeight}}; background: {{themeColor}}"></view>
+              <view class="bar expense-bar" style="height: {{item.expenseHeight}}"></view>
+            </view>
+            <text class="bar-label">{{item.label}}</text>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+    <view class="chart-legend-row">
+      <view class="chart-legend-item">
+        <view class="chart-legend-dot" style="background: {{themeColor}}"></view>
+        <text class="chart-legend-text">{{chartMode === 'bar' ? '收入' : '趋势点'}}</text>
+      </view>
+      <view wx:if="{{chartMode === 'bar'}}" class="chart-legend-item">
+        <view class="chart-legend-dot expense-dot"></view>
+        <text class="chart-legend-text">支出</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card control-card overview-card">
+    <view class="toolbar-block">
+      <text class="toolbar-label">图表</text>
+      <view class="toolbar-content toolbar-pills">
+        <block wx:for="{{chartModes}}" wx:key="key">
+          <view
+            class="chart-mode-pill {{chartMode === item.key ? 'chart-mode-pill-active' : ''}}"
+            style="{{chartMode === item.key ? 'background:' + themeColor + '; color:#ffffff;' : ''}}"
+            data-mode="{{item.key}}"
+            bindtap="onChartModeChange"
+          >
+            {{item.label}}
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <view class="toolbar-block">
+      <text class="toolbar-label">日期</text>
+      <view class="toolbar-content range-toolbar">
+        <picker range="{{granularityList}}" value="{{granularityIndex}}" bindchange="onGranularityChange">
+          <view class="field-box mini-picker-box">按{{granularityLabel}}</view>
+        </picker>
+        <view class="range-nav-btn" data-step="-1" bindtap="onShiftRange">‹</view>
+        <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+          <view class="field-box range-box">{{compactRangeLabel || selectedDate}}</view>
+        </picker>
+        <view class="range-nav-btn" data-step="1" bindtap="onShiftRange">›</view>
+      </view>
+    </view>
+
+    <view class="toolbar-block toolbar-block-last">
+      <text class="toolbar-label">分类</text>
+      <view class="toolbar-content">
+        <picker range="{{categoryFilterLabels}}" value="{{categoryFilterIndex}}" bindchange="onCategoryFilterChange">
+          <view class="field-box full-picker-box">{{categoryFilterLabels[categoryFilterIndex]}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="overview-divider"></view>
+
+    <view class="hero-metric-row">
+      <text class="hero-metric-label">收入</text>
+      <view class="hero-metric-value-wrap">
+        <text class="hero-metric-value income-text" style="color: {{themeColor}}">{{summary.totalIncome}}</text>
+        <text class="hero-metric-unit">元</text>
+      </view>
+    </view>
+
+    <view class="key-metric-grid">
+      <view class="key-metric-item">
+        <text class="key-metric-label">工时</text>
+        <view class="key-metric-inline">
+          <text class="key-metric-value" style="color: {{themeColor}}">{{summary.totalHours}}</text>
+          <text class="key-metric-unit">小时</text>
+        </view>
+      </view>
+      <view class="key-metric-item">
+        <text class="key-metric-label">{{quantityMeta.label}}</text>
+        <view class="key-metric-inline">
+          <text class="key-metric-value">{{summary.totalQuantity}}</text>
+          <text class="key-metric-unit">{{quantityMeta.unit}}</text>
+        </view>
+      </view>
+      <view class="key-metric-item">
+        <text class="key-metric-label">净收入</text>
+        <view class="key-metric-inline">
+          <text class="key-metric-value" style="color: {{themeColor}}">{{summary.netIncome}}</text>
+          <text class="key-metric-unit">元</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="overview-mini-list">
+      <view class="overview-mini-item">
+        <text class="overview-mini-label">支出</text>
+        <text class="overview-mini-value expense">{{summary.totalExpense}} 元</text>
+      </view>
+      <view class="overview-mini-item">
+        <text class="overview-mini-label">总记录</text>
+        <text class="overview-mini-value">{{summary.recordCount}} 条</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card fold-card">
+    <view class="row space-between fold-head" bindtap="onToggleDetail">
+      <text class="section-title">分类明细</text>
+      <text class="fold-text">{{detailExpanded ? '收起' : '展开'}}</text>
+    </view>
+    <view wx:if="{{detailExpanded}}">
+      <view wx:if="{{!breakdown.length}}" class="empty-state">当前区间还没有可统计的数据。</view>
+      <block wx:for="{{breakdown}}" wx:key="key">
+        <view class="row space-between breakdown-row">
+          <view class="row">
+            <view class="color-dot" style="background: {{item.color}}"></view>
+            <text class="breakdown-label">{{item.label}}</text>
+          </view>
+          <view class="breakdown-right">
+            <text class="breakdown-amount">{{item.amount}}</text>
+            <text class="breakdown-count">{{item.countText}}</text>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="card fold-card">
+    <view class="row space-between fold-head" bindtap="onToggleBills">
+      <text class="section-title">账单列表</text>
+      <text class="fold-text">{{billExpanded ? '收起' : '展开'}}</text>
+    </view>
+    <view wx:if="{{billExpanded}}">
+      <view wx:if="{{!bills.length}}" class="empty-state">当前区间没有账单记录。</view>
+      <block wx:for="{{bills}}" wx:key="id">
+        <view class="bill-row">
+          <view class="row space-between">
+            <view class="bill-left">
+              <view class="row bill-title-row">
+                <view class="bill-icon" style="background: {{item.categoryColor}}">{{item.categoryIconText}}</view>
+                <text class="bill-category" style="color: {{item.categoryColor}}">{{item.categoryLabel}}</text>
+                <text class="bill-date">{{item.date}}</text>
+              </view>
+              <text class="bill-value">{{item.optionText}} · {{item.valueText}}</text>
+              <text wx:if="{{item.note}}" class="bill-note">{{item.note}}</text>
+            </view>
+            <text class="bill-amount {{item.amountClass}}" style="{{item.amount < 0 ? '' : 'color:' + themeColor}}">{{item.amountText}}</text>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

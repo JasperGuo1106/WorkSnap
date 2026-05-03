@@ -1,0 +1,93 @@
+<view class="container tab-page {{elderMode ? 'elder-mode' : ''}}">
+  <view class="card profile-hero-card">
+    <view class="row profile-hero-row">
+      <view class="profile-avatar-wrap" bindtap="onOpenAvatarSheet">
+        <image wx:if="{{profileAvatarUrl}}" class="profile-avatar-image" src="{{profileAvatarUrl}}" mode="aspectFill" />
+        <view wx:else class="profile-avatar-fallback" style="background: linear-gradient(135deg, {{themeColor}} 0%, {{themeColor}}aa 100%); box-shadow: 0 12rpx 24rpx {{themeShadowColor}};">
+          <text class="profile-avatar-fallback-text">{{profileInitial}}</text>
+        </view>
+        <view class="profile-avatar-tip">改头像</view>
+      </view>
+      <view class="profile-hero-main">
+        <view class="profile-name-row" bindtap="onOpenNicknameSheet">
+          <text class="profile-title">{{profileDisplayName}}</text>
+        </view>
+        <text class="profile-subtitle">点击头像或昵称，可自定义资料或同步微信头像昵称</text>
+      </view>
+    </view>
+  </view>
+
+  <block wx:for="{{menuSections}}" wx:for-item="section" wx:key="sectionTitle">
+    <view class="profile-group">
+      <text class="group-title">{{section.sectionTitle}}</text>
+      <view class="card menu-group-card">
+        <block wx:for="{{section.items}}" wx:for-item="menu" wx:key="path">
+          <view class="menu-item {{(index !== section.items.length - 1 || section.sectionTitle === '账号与外观') ? 'menu-item-border' : ''}}" data-path="{{menu.path}}" bindtap="onNavigate">
+            <view class="menu-left">
+              <image class="menu-icon" src="{{menu.icon}}" mode="aspectFit" />
+              <view class="menu-text">
+                <text class="menu-title">{{menu.title}}</text>
+                <text class="menu-desc">{{menu.desc}}</text>
+              </view>
+            </view>
+            <view class="menu-right">
+              <text class="menu-enter-text">查看</text>
+              <text class="menu-arrow">›</text>
+            </view>
+          </view>
+        </block>
+        <view wx:if="{{section.sectionTitle === '账号与外观'}}" class="elder-mode-row elder-mode-group-row">
+          <view class="menu-left elder-mode-left">
+            <image class="menu-icon" src="{{elderModeIcon}}" mode="aspectFit" />
+            <view class="menu-text elder-mode-text">
+              <text class="menu-title elder-mode-title">长辈模式</text>
+              <text class="menu-desc elder-mode-desc">放大字号和操作区域，长辈使用更轻松</text>
+            </view>
+          </view>
+          <switch color="{{themeColor}}" checked="{{elderMode}}" bindchange="onElderModeChange" />
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view class="version-footer">
+    <text class="version-text">版本：{{appVersion || '开发版'}}</text>
+  </view>
+
+  <view wx:if="{{showAvatarSheet}}" class="profile-sheet-mask" bindtap="onCloseSheets"></view>
+  <view wx:if="{{showAvatarSheet}}" class="profile-sheet">
+    <text class="profile-sheet-title">更换头像</text>
+    <button class="profile-sheet-btn primary" open-type="chooseAvatar" bindchooseavatar="onChooseWechatAvatar">使用微信头像</button>
+    <button class="profile-sheet-btn" bindtap="onChooseCustomAvatar">从相册选择</button>
+    <button class="profile-sheet-btn cancel" bindtap="onCloseSheets">取消</button>
+  </view>
+
+  <view wx:if="{{showNicknameSheet}}" class="profile-sheet-mask" bindtap="onCloseSheets"></view>
+  <view wx:if="{{showNicknameSheet}}" class="profile-sheet">
+    <text class="profile-sheet-title">设置昵称</text>
+    <button class="profile-sheet-btn primary" bindtap="onUseWechatNickname">使用微信昵称</button>
+    <button class="profile-sheet-btn" bindtap="onOpenNicknameEditor">手动输入昵称</button>
+    <button class="profile-sheet-btn cancel" bindtap="onCloseSheets">取消</button>
+  </view>
+
+  <view wx:if="{{showNicknameEditor}}" class="profile-sheet-mask"></view>
+  <view wx:if="{{showNicknameEditor}}" class="profile-dialog">
+    <text class="profile-dialog-title">输入昵称</text>
+    <input
+      class="profile-dialog-input"
+      type="nickname"
+      maxlength="20"
+      focus
+      value="{{nicknameDraft}}"
+      placeholder="请输入你的昵称"
+      placeholder-class="profile-dialog-placeholder"
+      bindinput="onNicknameDraftInput"
+      confirm-type="done"
+      bindconfirm="onSaveNickname"
+    />
+    <view class="profile-dialog-actions">
+      <button class="ghost-button profile-dialog-btn" bindtap="onCloseSheets">取消</button>
+      <button class="pill-button profile-dialog-btn" style="background: {{themeColor}}" bindtap="onSaveNickname">保存</button>
+    </view>
+  </view>
+</view>
