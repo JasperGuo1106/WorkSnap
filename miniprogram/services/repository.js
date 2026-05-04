@@ -47,9 +47,22 @@ function normalizeBaseSalary(baseSalary) {
   const raw = baseSalary || {};
   const enabled = !!raw.enabled;
   const amount = Number(raw.amount ?? raw.fixedBaseSalary ?? raw.baseSalary ?? 0) || 0;
+  const strategy = raw.strategy === 'monthly' || raw.strategy === 'offset' ? raw.strategy : 'daily';
+  const targetProducts = Array.isArray(raw.targetProducts)
+    ? raw.targetProducts
+      .map((item) => String(item || '').trim())
+      .filter(Boolean)
+      .filter((item, index, list) => list.indexOf(item) === index)
+    : [];
+  const dailyTargetQuantity = Number(raw.dailyTargetQuantity) || 0;
+  const unitPrice = Number(raw.unitPrice) || 0;
   return {
     enabled,
-    amount
+    amount,
+    strategy,
+    targetProducts,
+    dailyTargetQuantity,
+    unitPrice
   };
 }
 
@@ -185,6 +198,21 @@ async function deleteRecord(id) {
   return next;
 }
 
+async function deleteRecordsByRange(type, baseDate, options = {}) {
+  const adapter = getAdapter();
+  const range = getRangeByType(type, baseDate, options);
+  const records = await adapter.getRecords();
+  const removedRecords = records.filter((item) => inRange(item.date, range.start, range.end));
+  const nextRecords = records.filter((item) => !inRange(item.date, range.start, range.end));
+  await adapter.saveRecords(nextRecords);
+  return {
+    range,
+    removedCount: removedRecords.length,
+    removedRecords: sortRecords(removedRecords),
+    remainingCount: nextRecords.length
+  };
+}
+
 async function getSettings() {
   const settings = await getAdapter().getSettings();
   return normalizeSettings(settings);
@@ -202,8 +230,8 @@ async function saveTheme(color) {
   return getAdapter().saveTheme(color);
 }
 
-async function getRecordsByRange(type, baseDate) {
-  const range = getRangeByType(type, baseDate);
+async function getRecordsByRange(type, baseDate, options = {}) {
+  const range = getRangeByType(type, baseDate, options);
   const records = await getAllRecords();
   return records.filter((item) => inRange(item.date, range.start, range.end));
 }
@@ -212,7 +240,7 @@ async function exportRecords(type, baseDate) {
   const records = await getRecordsByRange(type, baseDate);
   const settings = await getSettings();
   const categoryList = buildCategoryList(settings);
-  return buildCsv(records, type, baseDate, categoryList);
+  return buildCsv(records, type, baseDate, categoryList, settings);
 }
 
 function buildHeaderIndexMap(headerRow) {
@@ -564,6 +592,7 @@ module.exports = {
   getRecordsByDate,
   upsertRecord,
   deleteRecord,
+  deleteRecordsByRange,
   getSettings,
   saveSettings,
   getTheme,

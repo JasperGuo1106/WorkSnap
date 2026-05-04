@@ -270,15 +270,16 @@ function countWorkDays(records) {
   return Object.keys(workingDays).length;
 }
 
-function buildMonthSummary(records, categoryList) {
-  const summary = summarizeRecords(records, categoryList);
+function buildMonthSummary(records, categoryList, settings) {
+  const summary = summarizeRecords(records, categoryList, { settings });
   const subsidyTotal = (summary.categoryTotals.subsidy && summary.categoryTotals.subsidy.amount) || 0;
   const pieceworkTotal = (summary.categoryTotals.piecework && summary.categoryTotals.piecework.amount) || 0;
   const pieceworkQuantity = records
     .filter((item) => item.category === 'piecework')
     .reduce((result, item) => result + (Number(item.quantity) || 0), 0);
   return {
-    monthIncome: summary.netIncome,
+    monthTotalIncome: summary.totalIncome,
+    monthNetIncome: summary.netIncome,
     monthHours: summary.totalHours,
     subsidyIncome: subsidyTotal,
     workDays: countWorkDays(records),
@@ -324,7 +325,8 @@ Page({
       recordCount: 0
     },
     monthSummary: {
-      monthIncome: 0,
+      monthTotalIncome: 0,
+      monthNetIncome: 0,
       monthHours: 0,
       subsidyIncome: 0,
       workDays: 0,
@@ -487,12 +489,13 @@ Page({
       getRecordCategoryPresets()
     ]);
     const categoryList = buildCategoryList(settings);
-    const markers = buildDayMarkers(allRecords);
-    const summary = summarizeRecords(dailyRecords, categoryList);
+    const markers = buildDayMarkers(allRecords, settings);
+    const summary = summarizeRecords(dailyRecords, categoryList, { settings });
     const currentMonth = formatMonth(this.data.monthDate);
     const monthSummary = buildMonthSummary(
       allRecords.filter((item) => formatMonth(item.date) === currentMonth),
-      categoryList
+      categoryList,
+      settings
     );
     const calendarDays = getMonthMatrix(this.data.monthDate, markers).map((item) => ({
       ...item,

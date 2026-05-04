@@ -56,15 +56,32 @@ function endOfMonth(date) {
   return new Date(current.getFullYear(), current.getMonth() + 1, 0);
 }
 
-function getRangeByType(type, dateStr) {
+function getRangeByType(type, dateStr, options = {}) {
   const base = parseDate(dateStr);
+  const cycleStartDay = Math.max(1, Math.min(Number(options.cycleStartDay) || 1, 28));
+  const useStartDate = !!options.useStartDate;
   if (type === 'week') {
+    if (useStartDate) {
+      return {
+        start: formatDate(base),
+        end: formatDate(addDays(base, 6))
+      };
+    }
     return {
       start: formatDate(startOfWeek(base)),
       end: formatDate(endOfWeek(base))
     };
   }
   if (type === 'month') {
+    if (useStartDate) {
+      return {
+        start: formatDate(base),
+        end: formatDate(addDays(addMonths(base, 1), -1))
+      };
+    }
+    if (options && Object.prototype.hasOwnProperty.call(options, 'cycleStartDay')) {
+      return getCycleRange(base, cycleStartDay);
+    }
     return {
       start: formatDate(startOfMonth(base)),
       end: formatDate(endOfMonth(base))

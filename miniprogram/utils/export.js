@@ -10,8 +10,8 @@ function escapeCsv(value) {
   return text;
 }
 
-function buildCsv(records, type, baseDate, categoryDefs) {
-  const summary = summarizeRecords(records, categoryDefs);
+function buildCsv(records, type, baseDate, categoryDefs, settings) {
+  const summary = summarizeRecords(records, categoryDefs, { settings });
   const rows = [
     ['导出范围', formatRangeLabel(type, baseDate)],
     ['记录数', summary.recordCount],

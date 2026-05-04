@@ -1,7 +1,7 @@
 const { formatDate, getTheme, getRecordsByRange, getSettings } = require('../../services/repository');
 const { addDays, addMonths, getRangeByType } = require('../../utils/date');
 const { buildShareOptions, showPageShareMenu } = require('../../utils/share');
-const { summarizeRecords, buildBreakdown, buildTrendData, formatRecordValue } = require('../../utils/stats');
+const { summarizeRecords, buildBreakdown, buildTrendData, formatRecordValue, evaluateBaseSalary } = require('../../utils/stats');
 const { buildCategoryList, getCategoryDefFromList, normalizePieceworkGroups } = require('../../utils/constants');
 
 const CHART_HEIGHT = 180;
@@ -29,6 +29,29 @@ function shiftDateByGranularity(dateStr, granularity, step) {
     return formatDate(addDays(dateStr, step * 7));
   }
   return formatDate(addDays(dateStr, step));
+}
+
+function buildStatsRangeOptions(type, cycleStartDay, manualStartDate) {
+  if (type === 'month' && !manualStartDate) {
+    return { cycleStartDay };
+  }
+  if ((type === 'week' || type === 'month') && manualStartDate) {
+    return { useStartDate: true };
+  }
+  return {};
+}
+
+function buildDatePickerText(type, range, selectedDate, manualStartDate) {
+  if (!range || !range.start || !range.end) {
+    return selectedDate || '';
+  }
+  if (type === 'day') {
+    return range.start;
+  }
+  if (manualStartDate) {
+    return `${selectedDate} 起`;
+  }
+  return formatCompactRangeLabel(type, range);
 }
 
 function buildCategoryFilterItems(categoryList, settings) {
@@ -203,6 +226,7 @@ Page({
     categoryFilterIndex: 0,
     categoryFilterLabels: ['全部'],
     categoryFilterItems: [{ label: '全部', type: 'all', value: 'all' }],
+    manualStartDate: false,
     chartMode: 'bar',
     chartModes: [
       { key: 'bar', label: '柱状图' },
@@ -219,6 +243,7 @@ Page({
     breakdown: [],
     rangeLabel: '',
     compactRangeLabel: '',
+    datePickerText: '',
     trendData: [],
     linePoints: [],
     lineSegments: [],
@@ -232,6 +257,13 @@ Page({
     quantityMeta: {
       label: '计件数量',
       unit: '项'
+    },
+    baseSalarySummary: {
+      enabled: false,
+      showInStats: false,
+      amount: 0,
+      appliedAmount: 0,
+      deductionAmount: 0
     }
   },
   showShareMenu() {
@@ -281,10 +313,13 @@ Page({
   },
   async refreshData() {
     const type = this.data.granularityValues[this.data.granularityIndex];
-    const [themeColor, rangeRecords, settings] = await Promise.all([
+    const [themeColor, settings] = await Promise.all([
       getTheme(),
-      getRecordsByRange(type, this.data.selectedDate),
       getSettings()
+    ]);
+    const rangeOptions = buildStatsRangeOptions(type, settings && settings.cycleStartDay, this.data.manualStartDate);
+    const [rangeRecords] = await Promise.all([
+      getRecordsByRange(type, this.data.selectedDate, rangeOptions)
     ]);
     const elderMode = !!(settings && settings.elderMode);
     const categoryList = buildCategoryList(settings);
@@ -293,24 +328,26 @@ Page({
     const safeFilterIndex = Math.max(0, Math.min(this.data.categoryFilterIndex, categoryFilterItems.length - 1));
     const filterItem = categoryFilterItems[safeFilterIndex] || categoryFilterItems[0];
     const filteredRangeRecords = filterRecordsByItem(rangeRecords, filterItem);
-    const rawSummary = summarizeRecords(filteredRangeRecords, categoryList);
-    const baseSalary = (settings && settings.baseSalary) || {};
-    const baseSalaryAmount = roundMoney(baseSalary.amount);
-    const shouldApplyBaseSalary = !!baseSalary.enabled
+    const rawSummary = summarizeRecords(filteredRangeRecords, categoryList, { settings });
+    const rawBaseSalarySummary = evaluateBaseSalary(rangeRecords, settings, type, categoryList);
+    const shouldApplyBaseSalary = rawBaseSalarySummary.showInStats
       && type === 'month'
       && (!filterItem || filterItem.type === 'all')
-      && baseSalaryAmount > 0;
+      && rawBaseSalarySummary.appliedAmount > 0;
     const summary = shouldApplyBaseSalary
       ? {
         ...rawSummary,
-        totalIncome: roundMoney(rawSummary.totalIncome + baseSalaryAmount),
-        netIncome: roundMoney(rawSummary.netIncome + baseSalaryAmount)
+        totalIncome: roundMoney(rawSummary.totalIncome + rawBaseSalarySummary.appliedAmount),
+        netIncome: roundMoney(rawSummary.netIncome + rawBaseSalarySummary.appliedAmount)
       }
       : rawSummary;
     const breakdown = buildBreakdown(filteredRangeRecords, categoryList);
-    const trendData = buildTrendData(filteredRangeRecords, type, this.data.selectedDate);
+    const currentRange = getRangeByType(type, this.data.selectedDate, rangeOptions);
+    const trendData = buildTrendData(filteredRangeRecords, type, this.data.selectedDate, {
+      ...rangeOptions,
+      settings
+    });
     const lineChart = buildLineChart(trendData);
-    const currentRange = getRangeByType(type, this.data.selectedDate);
     const quantityMeta = buildQuantityMeta(filteredRangeRecords, filterItem);
 
     this.setData({
@@ -323,6 +360,7 @@ Page({
       breakdown,
       rangeLabel: `${currentRange.start} ~ ${currentRange.end}`,
       compactRangeLabel: formatCompactRangeLabel(type, currentRange),
+      datePickerText: buildDatePickerText(type, currentRange, this.data.selectedDate, this.data.manualStartDate),
       trendData,
       linePoints: lineChart.points,
       lineSegments: lineChart.segments,
@@ -330,7 +368,12 @@ Page({
       chartAxisLines: lineChart.axisLines,
       chartAxisLabels: lineChart.axisLines,
       bills: buildBillList(filteredRangeRecords, categoryList),
-      quantityMeta
+      quantityMeta,
+      baseSalarySummary: {
+        ...rawBaseSalarySummary,
+        showInStats: rawBaseSalarySummary.showInStats
+          && (!filterItem || filterItem.type === 'all')
+      }
     });
     const app = getApp();
     if (app && app.globalData) {
@@ -344,14 +387,19 @@ Page({
     }
   },
   async onDateChange(event) {
-    this.setData({ selectedDate: event.detail.value });
+    const type = this.data.granularityValues[this.data.granularityIndex];
+    this.setData({
+      selectedDate: event.detail.value,
+      manualStartDate: type === 'week' || type === 'month'
+    });
     await this.refreshData();
   },
   async onGranularityChange(event) {
     const granularityIndex = Number(event.detail.value);
     this.setData({
       granularityIndex,
-      granularityLabel: this.data.granularityList[granularityIndex]
+      granularityLabel: this.data.granularityList[granularityIndex],
+      manualStartDate: false
     });
     await this.refreshData();
   },

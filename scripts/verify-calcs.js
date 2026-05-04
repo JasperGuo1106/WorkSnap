@@ -1,5 +1,5 @@
 const { buildCategoryList, getCategoryDefFromList, DEFAULT_SETTINGS } = require('../miniprogram/utils/constants');
-const { summarizeRecords, buildBreakdown, formatRecordValue, buildTrendData } = require('../miniprogram/utils/stats');
+const { summarizeRecords, buildBreakdown, formatRecordValue, buildTrendData, evaluateBaseSalary, buildDayMarkers } = require('../miniprogram/utils/stats');
 
 function round(value) {
   return Math.round((Number(value) || 0) * 100) / 100;
@@ -77,24 +77,25 @@ function main() {
     makeRecord(settings, { date: '2026-04-22', category: 'custom_bonus', optionLabel: '默认', amount: 500 }),
     makeRecord(settings, { date: '2026-04-22', category: 'custom_fine', optionLabel: '默认', amount: 30 }),
     makeRecord(settings, { date: '2026-04-22', category: 'rest', optionLabel: '休息', amount: 999, hours: 9, quantity: 9, unitPrice: 9 }),
-    makeRecord(settings, { date: '2026-04-23', category: 'piecework', pieceworkTypeLabel: '按吨', optionLabel: '产品A', quantity: 2, unitPrice: 100 })
+    makeRecord(settings, { date: '2026-04-23', category: 'piecework', pieceworkTypeLabel: '按吨', optionLabel: '产品A', quantity: 2, unitPrice: 100 }),
+    makeRecord(settings, { date: '2026-04-24', category: 'overtime', optionLabel: '加班', hours: 4, unitPrice: 25 })
   ];
 
-  const byKey = Object.fromEntries(records.map((r) => [`${r.category}|${r.pieceworkTypeLabel}|${r.optionLabel}`, r]));
+  const byKey = Object.fromEntries(records.map((r) => [`${r.date}|${r.category}|${r.pieceworkTypeLabel}|${r.optionLabel}`, r]));
 
-  assert('工时收入', byKey['workHours||白班'].amount, 160);
-  assert('加班收入', byKey['overtime||加班'].amount, 90);
-  assert('日结收入', byKey['dayWork||整天'].amount, 200);
-  assert('计件按箱收入', byKey['piecework|按箱|产品A'].amount, 60);
-  assert('扣款罚款为负', byKey['deduction||罚款'].amount, -50);
-  assert('奖金为正', byKey['custom_bonus||默认'].amount, 500);
-  assert('额外罚款为负', byKey['custom_fine||默认'].amount, -30);
-  assert('休息强制为0', byKey['rest||休息'].amount, 0);
+  assert('工时收入', byKey['2026-04-22|workHours||白班'].amount, 160);
+  assert('加班收入', byKey['2026-04-22|overtime||加班'].amount, 90);
+  assert('日结收入', byKey['2026-04-22|dayWork||整天'].amount, 200);
+  assert('计件按箱收入', byKey['2026-04-22|piecework|按箱|产品A'].amount, 60);
+  assert('扣款罚款为负', byKey['2026-04-22|deduction||罚款'].amount, -50);
+  assert('奖金为正', byKey['2026-04-22|custom_bonus||默认'].amount, 500);
+  assert('额外罚款为负', byKey['2026-04-22|custom_fine||默认'].amount, -30);
+  assert('休息强制为0', byKey['2026-04-22|rest||休息'].amount, 0);
 
   const summaryAll = summarizeRecords(records, categoryList);
-  assert('汇总总收入', summaryAll.totalIncome, 1230);
+  assert('汇总总收入', summaryAll.totalIncome, 1330);
   assert('汇总总支出', summaryAll.totalExpense, 80);
-  assert('汇总净收入', summaryAll.netIncome, 1150);
+  assert('汇总净收入', summaryAll.netIncome, 1250);
 
   const baseSalaryAmount = Number(settings.baseSalary.amount) || 0;
   const monthSummary = {
@@ -102,8 +103,106 @@ function main() {
     totalIncome: summaryAll.totalIncome + baseSalaryAmount,
     netIncome: summaryAll.netIncome + baseSalaryAmount
   };
-  assert('月汇总含基础工资总收入', monthSummary.totalIncome, 4730);
-  assert('月汇总含基础工资净收入', monthSummary.netIncome, 4650);
+  assert('月汇总含基础工资总收入', monthSummary.totalIncome, 4830);
+  assert('月汇总含基础工资净收入', monthSummary.netIncome, 4750);
+
+  const dailyBaseSalary = evaluateBaseSalary(records, {
+    ...settings,
+    baseSalary: {
+      enabled: true,
+      amount: 3500,
+      strategy: 'daily',
+      targetProducts: ['产品A'],
+      dailyTargetQuantity: 3,
+      unitPrice: 100
+    }
+  }, 'month', categoryList);
+  assert('按天策略工作天数去除加班休息', dailyBaseSalary.actualWorkDays, 2);
+  assert('按天策略实际总件数', dailyBaseSalary.actualQuantity, 7);
+  assert('按天策略应达总件数', dailyBaseSalary.requiredQuantity, 6);
+  assert('按天策略不足件数', dailyBaseSalary.shortfallQuantity, 1);
+  assert('按天策略扣减金额', dailyBaseSalary.deductionAmount, 100);
+  assert('按天策略实发基础工资', dailyBaseSalary.appliedAmount, 3400);
+
+  const monthlyBaseSalary = evaluateBaseSalary(records, {
+    ...settings,
+    baseSalary: {
+      enabled: true,
+      amount: 3500,
+      strategy: 'monthly',
+      targetProducts: ['产品A'],
+      dailyTargetQuantity: 5,
+      unitPrice: 10
+    }
+  }, 'month', categoryList);
+  assert('按月策略工作天数去除加班休息', monthlyBaseSalary.actualWorkDays, 2);
+  assert('按月策略实际总件数', monthlyBaseSalary.actualQuantity, 7);
+  assert('按月策略应达总件数', monthlyBaseSalary.requiredQuantity, 10);
+  assert('按月策略不足件数', monthlyBaseSalary.shortfallQuantity, 3);
+  assert('按月策略扣减金额', monthlyBaseSalary.deductionAmount, 30);
+  assert('按月策略实发基础工资', monthlyBaseSalary.appliedAmount, 3470);
+
+  const adjustedSummary = summarizeRecords(records, categoryList, {
+    settings: {
+      ...settings,
+      baseSalary: {
+        enabled: true,
+        amount: 3500,
+        strategy: 'monthly',
+        targetProducts: ['产品A'],
+        dailyTargetQuantity: 3,
+        unitPrice: 10
+      }
+    }
+  });
+  assert('达标件数总额从净收入扣减', adjustedSummary.qualifiedTargetAmount, 60);
+  assert('扣减达标件数后的净收入', adjustedSummary.netIncome, 1190);
+  const adjustedMarkers = buildDayMarkers(records, {
+    ...settings,
+    baseSalary: {
+      enabled: true,
+      amount: 3500,
+      strategy: 'monthly',
+      targetProducts: ['产品A'],
+      dailyTargetQuantity: 3,
+      unitPrice: 10
+    }
+  });
+  assert('日历 4-22 净收入同步扣减', adjustedMarkers['2026-04-22'].netIncome, 920);
+  assert('日历 4-23 净收入同步扣减', adjustedMarkers['2026-04-23'].netIncome, 170);
+
+  const offsetRecords = [
+    makeRecord(settings, { date: '2026-05-01', category: 'piecework', pieceworkTypeLabel: '按件', optionLabel: '产品A', quantity: 8, unitPrice: 7 }),
+    makeRecord(settings, { date: '2026-05-02', category: 'piecework', pieceworkTypeLabel: '按件', optionLabel: '产品A', quantity: 12, unitPrice: 7 })
+  ];
+  const offsetSummary = summarizeRecords(offsetRecords, categoryList, {
+    settings: {
+      ...settings,
+      baseSalary: {
+        enabled: true,
+        amount: 3500,
+        strategy: 'offset',
+        targetProducts: ['产品A'],
+        dailyTargetQuantity: 10,
+        unitPrice: 7
+      }
+    }
+  });
+  const offsetBaseSalary = evaluateBaseSalary(offsetRecords, {
+    ...settings,
+    baseSalary: {
+      enabled: true,
+      amount: 3500,
+      strategy: 'offset',
+      targetProducts: ['产品A'],
+      dailyTargetQuantity: 10,
+      unitPrice: 7
+    }
+  }, 'month', categoryList);
+  assert('差额相抵标准金额', offsetSummary.qualifiedTargetAmount, 140);
+  assert('差额相抵净收入相抵后为0', offsetSummary.netIncome, 0);
+  assert('差额相抵基础工资全额计入', offsetBaseSalary.appliedAmount, 3500);
+  assert('差额相抵超欠件数金额为0', offsetBaseSalary.offsetAmount, 0);
 
   const breakdown = buildBreakdown(records, categoryList);
   const pieceworkBox = breakdown.find((x) => x.label === '计件 · 按箱 · 产品A');

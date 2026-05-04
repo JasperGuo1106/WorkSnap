@@ -82,7 +82,7 @@
         </picker>
         <view class="range-nav-btn" data-step="-1" bindtap="onShiftRange">‹</view>
         <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
-          <view class="field-box range-box">{{compactRangeLabel || selectedDate}}</view>
+          <view class="field-box range-box">{{datePickerText || compactRangeLabel || selectedDate}}</view>
         </picker>
         <view class="range-nav-btn" data-step="1" bindtap="onShiftRange">›</view>
       </view>
@@ -100,7 +100,7 @@
     <view class="overview-divider"></view>
 
     <view class="hero-metric-row">
-      <text class="hero-metric-label">收入</text>
+      <text class="hero-metric-label">总收入</text>
       <view class="hero-metric-value-wrap">
         <text class="hero-metric-value income-text" style="color: {{themeColor}}">{{summary.totalIncome}}</text>
         <text class="hero-metric-unit">元</text>
@@ -132,6 +132,18 @@
     </view>
 
     <view class="overview-mini-list">
+      <view wx:if="{{baseSalarySummary.showInStats}}" class="overview-mini-item">
+        <text class="overview-mini-label">基本工资</text>
+        <text class="overview-mini-value" style="color: {{themeColor}}">+{{baseSalarySummary.appliedAmount}} 元</text>
+      </view>
+      <view wx:if="{{baseSalarySummary.showInStats && baseSalarySummary.deductionAmount > 0}}" class="overview-mini-item">
+        <text class="overview-mini-label">达标扣减</text>
+        <text class="overview-mini-value expense">-{{baseSalarySummary.deductionAmount}} 元</text>
+      </view>
+      <view wx:if="{{baseSalarySummary.showInStats && baseSalarySummary.configured}}" class="overview-mini-item">
+        <text class="overview-mini-label">{{baseSalarySummary.strategyLabel}}</text>
+        <text class="overview-mini-value">{{baseSalarySummary.actualQuantity}} / {{baseSalarySummary.requiredQuantity}}</text>
+      </view>
       <view class="overview-mini-item">
         <text class="overview-mini-label">支出</text>
         <text class="overview-mini-value expense">{{summary.totalExpense}} 元</text>

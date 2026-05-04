@@ -43,6 +43,14 @@
   color: #6b7280;
 }
 
+.field-tip {
+  display: block;
+  margin-top: -2rpx;
+  margin-bottom: 12rpx;
+  color: #9ca3af;
+  font-size: 22rpx;
+}
+
 .field-box,
 .field-input {
   min-height: 84rpx;
@@ -60,6 +68,55 @@
 
 .switch-row {
   margin-top: 20rpx;
+}
+
+.strategy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.strategy-card {
+  padding: 22rpx 24rpx;
+  border-radius: 22rpx;
+  border: 2rpx solid #e5e7eb;
+  background: #ffffff;
+}
+
+.strategy-title {
+  display: block;
+  color: #111827;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.strategy-desc {
+  display: block;
+  margin-top: 8rpx;
+  color: #6b7280;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.product-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.product-tag {
+  min-width: 120rpx;
+  min-height: 64rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid #e5e7eb;
+  background: #ffffff;
+  color: #4b5563;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 600;
 }
 
 .product-row {
@@ -135,9 +192,23 @@
   font-size: 28rpx;
 }
 
+.elder-mode .field-tip,
+.elder-mode .strategy-desc {
+  font-size: 26rpx;
+}
+
 .elder-mode .field-input {
   min-height: 96rpx;
   font-size: 32rpx;
+}
+
+.elder-mode .strategy-title,
+.elder-mode .product-tag {
+  font-size: 30rpx;
+}
+
+.elder-mode .product-tag {
+  min-height: 76rpx;
 }
 
 .elder-mode .save-button {

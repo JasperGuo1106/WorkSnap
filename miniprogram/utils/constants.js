@@ -96,7 +96,11 @@ const DEFAULT_SETTINGS = {
   },
   baseSalary: {
     enabled: false,
-    amount: 3500
+    amount: 3500,
+    strategy: 'daily',
+    targetProducts: [],
+    dailyTargetQuantity: 0,
+    unitPrice: 0
   }
 };
 

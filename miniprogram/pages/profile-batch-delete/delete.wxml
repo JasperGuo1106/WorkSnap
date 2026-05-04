@@ -1,0 +1,42 @@
+<view class="container {{elderMode ? 'elder-mode' : ''}}">
+  <view class="card section-card">
+    <text class="section-title">批量删除</text>
+    <text class="hint-text">按日、周、月选择范围，先预览要删除的记录数量和金额，再执行删除。月维度会跟随当前考勤周期。</text>
+
+    <view class="field-block">
+      <text class="field-label">删除周期</text>
+      <picker range="{{deleteTypes}}" value="{{deleteTypeIndex}}" bindchange="onDeleteTypeChange">
+        <view class="field-box">按{{deleteTypeLabel}}删除</view>
+      </picker>
+    </view>
+
+    <view class="field-block">
+      <text class="field-label">基准日期</text>
+      <picker mode="date" value="{{deleteDate}}" bindchange="onDeleteDateChange">
+        <view class="field-box">{{deleteDate}}</view>
+      </picker>
+    </view>
+
+    <view class="preview-card">
+      <text class="preview-title">删除预览</text>
+      <text class="preview-range">{{rangeLabel}}</text>
+      <view class="preview-metrics">
+        <view class="metric-item">
+          <text class="metric-label">记录数</text>
+          <text class="metric-value">{{previewCount}} 笔</text>
+        </view>
+        <view class="metric-item">
+          <text class="metric-label">总收入</text>
+          <text class="metric-value">{{previewTotalIncome}} 元</text>
+        </view>
+        <view class="metric-item">
+          <text class="metric-label">净收入</text>
+          <text class="metric-value">{{previewNetIncome}} 元</text>
+        </view>
+      </view>
+      <text class="preview-text">{{previewText}}</text>
+    </view>
+
+    <button class="danger-button" bindtap="onDelete">确认批量删除</button>
+  </view>
+</view>

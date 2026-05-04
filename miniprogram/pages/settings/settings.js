@@ -191,6 +191,16 @@ function createMenus(themeColor = '#3B82F6') {
             strokeColor: themeColor,
             path: 'M24 15v14m0 0l-5-5m5 5l5-5M15 33h18'
           })
+        },
+        {
+          title: '批量删除',
+          desc: '按日、周、月删除记录',
+          path: '/pages/profile-batch-delete/delete',
+          icon: buildSvgIcon({
+            bgColor: softBg,
+            strokeColor: themeColor,
+            path: 'M18 16h12M20 16v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-9 4v12m5-12v12m5-12v12M16 16l1 18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2l1-18'
+          })
         }
       ]
     }

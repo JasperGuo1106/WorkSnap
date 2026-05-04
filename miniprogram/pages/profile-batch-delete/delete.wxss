@@ -1,0 +1,130 @@
+.section-card {
+  margin-bottom: 20rpx;
+}
+
+.hint-text,
+.preview-text,
+.preview-range {
+  display: block;
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+.field-block {
+  margin-top: 20rpx;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 10rpx;
+  font-size: 24rpx;
+  color: #6b7280;
+}
+
+.field-box {
+  min-height: 84rpx;
+  padding: 0 24rpx;
+  border-radius: 20rpx;
+  background: #f9fafb;
+  display: flex;
+  align-items: center;
+}
+
+.preview-card {
+  margin-top: 24rpx;
+  padding: 24rpx;
+  border-radius: 24rpx;
+  background: #fff7ed;
+  border: 1rpx solid #fed7aa;
+}
+
+.preview-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #9a3412;
+}
+
+.preview-range {
+  margin-top: 8rpx;
+}
+
+.preview-metrics {
+  display: flex;
+  margin-top: 20rpx;
+  margin-left: -8rpx;
+  margin-right: -8rpx;
+}
+
+.metric-item {
+  flex: 1;
+  margin: 0 8rpx;
+  padding: 18rpx 16rpx;
+  border-radius: 20rpx;
+  background: #ffffff;
+}
+
+.metric-label {
+  display: block;
+  font-size: 22rpx;
+  color: #9ca3af;
+}
+
+.metric-value {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.preview-text {
+  margin-top: 18rpx;
+}
+
+.danger-button {
+  margin-top: 24rpx;
+  width: 100%;
+  height: 84rpx;
+  border: none;
+  border-radius: 999rpx;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 28rpx;
+}
+
+.elder-mode .section-title {
+  font-size: 34rpx;
+}
+
+.elder-mode .hint-text,
+.elder-mode .preview-text,
+.elder-mode .preview-range {
+  font-size: 28rpx;
+}
+
+.elder-mode .field-label {
+  font-size: 28rpx;
+}
+
+.elder-mode .field-box {
+  min-height: 96rpx;
+  font-size: 32rpx;
+}
+
+.elder-mode .preview-title {
+  font-size: 34rpx;
+}
+
+.elder-mode .metric-label {
+  font-size: 26rpx;
+}
+
+.elder-mode .metric-value {
+  font-size: 34rpx;
+}
+
+.elder-mode .danger-button {
+  height: 104rpx;
+  font-size: 32rpx;
+}
